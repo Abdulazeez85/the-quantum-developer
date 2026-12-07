@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +5,261 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// --------------------------------------------------
+// ENUMS
+// --------------------------------------------------
+
+enum ProjectStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum ContactMessageStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+// --------------------------------------------------
+// ADMINISTRATION
+// --------------------------------------------------
+
+model Admin {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+// --------------------------------------------------
+// PROFILE
+// --------------------------------------------------
+
+model Profile {
+  id        String   @id @default("main")
+  name      String
+  headline  String
+  bio       String   @db.Text
+  email     String?
+  phone     String?
+  location  String?
+  avatarUrl String?
+  resumeUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  socialLinks SocialLink[]
+}
+
+model SocialLink {
+  id        String  @id @default(cuid())
+  platform  String
+  label     String?
+  url       String
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+  profileId String
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([profileId, platform])
+  @@index([profileId, sortOrder])
+}
+
+// --------------------------------------------------
+// PROJECTS
+// --------------------------------------------------
+
+model Project {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  summary        String        @db.VarChar(320)
+  description    String        @db.Text
+  problem        String?       @db.Text
+  solution       String?       @db.Text
+  role           String?
+  clientName     String?
+  liveUrl        String?
+  repositoryUrl  String?
+  startDate      DateTime?     @db.Date
+  completionDate DateTime?     @db.Date
+  status         ProjectStatus @default(DRAFT)
+  featured       Boolean       @default(false)
+  sortOrder      Int           @default(0)
+  publishedAt    DateTime?
+
+  images     ProjectImage[]
+  categories ProjectCategoryAssignment[]
+  skills     ProjectSkill[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, sortOrder])
+  @@index([featured, status])
+}
+
+model ProjectImage {
+  id        String  @id @default(cuid())
+  projectId String
+  imageUrl  String
+  publicId  String
+  altText   String?
+  caption   String?
+  isCover   Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId, sortOrder])
+}
+
+// --------------------------------------------------
+// PROJECT CATEGORIES
+// --------------------------------------------------
+
+model ProjectCategory {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String? @db.Text
+  sortOrder   Int     @default(0)
+
+  projects ProjectCategoryAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model ProjectCategoryAssignment {
+  projectId  String
+  categoryId String
+
+  project  Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category ProjectCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([projectId, categoryId])
+  @@index([categoryId])
+}
+
+// --------------------------------------------------
+// SKILLS AND TECHNOLOGIES
+// --------------------------------------------------
+
+model SkillCategory {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String? @db.Text
+  sortOrder   Int     @default(0)
+
+  skills Skill[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([sortOrder])
+}
+
+model Skill {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String? @db.Text
+  icon        String?
+  sortOrder   Int     @default(0)
+  isFeatured  Boolean @default(false)
+  categoryId  String?
+
+  category SkillCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  projects ProjectSkill[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([categoryId, sortOrder])
+}
+
+// --------------------------------------------------
+// PROJECT-SKILL RELATIONSHIP
+// --------------------------------------------------
+
+model ProjectSkill {
+  projectId String
+  skillId   String
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skill   Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([projectId, skillId])
+  @@index([skillId])
+}
+
+// --------------------------------------------------
+// SERVICES
+// --------------------------------------------------
+
+model Service {
+  id          String  @id @default(cuid())
+  title       String
+  slug        String  @unique
+  description String  @db.Text
+  icon        String?
+  sortOrder   Int     @default(0)
+  isActive    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+// --------------------------------------------------
+// WEBSITE SETTINGS
+// --------------------------------------------------
+
+model SiteSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       Json
+  description String?
+  updatedAt   DateTime @updatedAt
+}
+
+// --------------------------------------------------
+// CONTACT MESSAGES
+// --------------------------------------------------
+
+model ContactMessage {
+  id        String               @id @default(cuid())
+  name      String
+  email     String
+  subject   String?
+  message   String               @db.Text
+  status    ContactMessageStatus @default(UNREAD)
+  repliedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
 }
