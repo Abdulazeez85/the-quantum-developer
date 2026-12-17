@@ -5,14 +5,14 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: `${process.env.CLOUDINARY_CLOUD_NAME}.res.cloudinary.com`,
-        pathname: "/**",
-      },
-    ],
-  },
+  remotePatterns: [
+    {
+      protocol: "https",
+      hostname: "res.cloudinary.com",
+      pathname: "/da7jzmy2g/**",
+    },
+  ],
+},
   turbopack: {
     rules: {
       "*.css": {
