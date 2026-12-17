@@ -4,8 +4,12 @@ import { ArrowLeft } from "lucide-react";
 
 import { ProjectForm } from "@/components/admin/projects/project-form";
 import { getProjectFormOptions } from "@/lib/admin/projects/service";
+import { connection } from "next/server";
 
 export default async function NewProjectPage() {
+
+    await connection();
+
   const options = await getProjectFormOptions();
 
   return (

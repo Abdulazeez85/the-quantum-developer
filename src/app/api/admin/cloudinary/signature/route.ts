@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/authorization";
 import { cloudinary } from "@/lib/cloudinary";
 
-export const runtime = "nodejs";
+//export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {

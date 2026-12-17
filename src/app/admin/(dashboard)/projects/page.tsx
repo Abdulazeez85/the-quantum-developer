@@ -6,9 +6,12 @@ import { getProjects } from "@/lib/admin/projects/service";
 import { ProjectStatus } from "@/generated/prisma/enums";
 
 export const instant = false;
+import { ProjectStatusControl } from "@/components/admin/projects/project-status-control";
+import { ProjectDisplayControls } from "@/components/admin/projects/project-display-controls";
+import { ProjectDeleteControl } from "@/components/admin/projects/project-delete-control";
 
 type ProjectsPageProps = {
-  searchParams: Promise<{
+    searchParams: Promise<{
     search?: string;
     status?: string;
     page?: string;
@@ -168,9 +171,10 @@ export default async function ProjectsPage({
                   <th className="px-4 py-4 font-semibold">Project</th>
                   <th className="px-4 py-4 font-semibold">Categories</th>
                   <th className="px-4 py-4 font-semibold">Status</th>
-                  <th className="px-4 py-4 font-semibold">Featured</th>
-                  <th className="px-4 py-4 font-semibold">Last Updated</th>
-                  <th className="px-4 py-4 text-right font-semibold">Action</th>
+<th className="px-4 py-4 font-semibold">
+  Display Settings
+</th>                  <th className="px-4 py-4 font-semibold">Last Updated</th>
+<th className="px-4 py-4 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
 
@@ -215,23 +219,37 @@ export default async function ProjectsPage({
                     </td>
 
                     <td className="px-4 py-5">
-                      <span className="text-sm text-zinc-600 dark:text-zinc-400">
-                        {project.featured ? "Yes" : "No"}
-                      </span>
-                    </td>
+  <ProjectDisplayControls
+    projectId={project.id}
+    featured={project.featured}
+    sortOrder={project.sortOrder}
+  />
+</td>
 
                     <td className="px-4 py-5 text-sm text-zinc-500">
                       {formatDate(project.updatedAt)}
                     </td>
 
-                    <td className="px-4 py-5 text-right">
-                      <Link
-                        href={`/admin/projects/${project.id}/edit`}
-                        className="text-sm font-semibold text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
-                      >
-                        Edit
-                      </Link>
-                    </td>
+                    <td className="px-4 py-5">
+  <div className="flex flex-col items-end gap-3">
+    <Link
+      href={`/admin/projects/${project.id}/edit`}
+      className="text-sm font-semibold text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white"
+    >
+      Edit
+    </Link>
+
+    <ProjectStatusControl
+      projectId={project.id}
+      status={project.status}
+    />
+
+    <ProjectDeleteControl
+  projectId={project.id}
+  projectTitle={project.title}
+/>
+  </div>
+</td>
                   </tr>
                 ))}
               </tbody>

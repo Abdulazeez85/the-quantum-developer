@@ -1,6 +1,7 @@
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 
 import { ProjectForm } from "@/components/admin/projects/project-form";
@@ -19,6 +20,8 @@ type EditProjectPageProps = {
 export default async function EditProjectPage({
   params,
 }: EditProjectPageProps) {
+  await connection();
+
   const { id } = await params;
 
   const [project, options] = await Promise.all([
