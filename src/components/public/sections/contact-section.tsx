@@ -1,4 +1,4 @@
-
+import { ContactForm } from "@/components/public/contact-form";
 import {
   ArrowUpRight,
   Globe,
@@ -134,6 +134,19 @@ export function ContactSection({
                 </div>
               </div>
             )}
+                        <div className="mt-10 border-t border-zinc-200 pt-8 dark:border-zinc-800">
+              <h4 className="text-xl font-bold text-zinc-950 dark:text-white">
+                Send me a message
+              </h4>
+
+              <p className="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-400">
+                Have a question or project idea? Fill out the form and
+I&apos;ll get back to you.              </p>
+
+              <div className="mt-6">
+                <ContactForm />
+              </div>
+            </div>
           </div>
         </div>
 
