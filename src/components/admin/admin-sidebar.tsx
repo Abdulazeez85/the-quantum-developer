@@ -11,6 +11,7 @@ import {
   Settings,
   ExternalLink,
   Code2,
+  UserRound,
 } from "lucide-react";
 
 const navigation = [
@@ -23,6 +24,11 @@ const navigation = [
     label: "Projects",
     href: "/admin/projects",
     icon: FolderKanban,
+  },
+    {
+    label: "Profile",
+    href: "/admin/profile",
+    icon: UserRound,
   },
   {
     label: "Messages",
