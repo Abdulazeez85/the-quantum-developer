@@ -15,7 +15,10 @@ import {
 
 type ProfileFormProps = {
   initialProfile: ProfileFormValues;
-  initialSocialLinks: SocialLinksFormValues;
+  initialSocialLinks: SocialLinkItem[];
+};
+type SocialLinkItem = SocialLinksFormValues[number] & {
+  clientId: string;
 };
 
 const inputClass =
@@ -35,7 +38,7 @@ export function ProfileForm({
     useState<ProfileFormValues>(initialProfile);
 
   const [socialLinks, setSocialLinks] =
-    useState<SocialLinksFormValues>(initialSocialLinks);
+  useState<SocialLinkItem[]>(initialSocialLinks);
 
   const [message, setMessage] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
@@ -65,18 +68,18 @@ export function ProfileForm({
   }
 
   function addSocialLink() {
-    setSocialLinks((current) => [
-      ...current,
-      {
-        platform: "",
-        label: "",
-        url: "",
-        sortOrder: current.length,
-        isActive: true,
-      },
-    ]);
-  }
-
+  setSocialLinks((current) => [
+    ...current,
+    {
+      clientId: crypto.randomUUID(),
+      platform: "",
+      label: "",
+      url: "",
+      sortOrder: current.length,
+      isActive: true,
+    },
+  ]);
+}
   function removeSocialLink(index: number) {
     setSocialLinks((current) =>
       current
@@ -276,8 +279,8 @@ export function ProfileForm({
         ) : (
           <div className="space-y-4">
             {socialLinks.map((link, index) => (
-              <div
-                key={`${link.platform}-${index}`}
+  <div
+    key={link.clientId}
                 className="rounded-lg border border-gray-200 p-4 dark:border-gray-800"
               >
                 <div className="mb-4 flex items-center justify-between gap-3">

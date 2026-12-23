@@ -29,14 +29,15 @@ export default async function AdminProfilePage() {
   };
 
   const initialSocialLinks = (profile?.socialLinks ?? []).map(
-    (link) => ({
-      platform: link.platform,
-      label: link.label ?? "",
-      url: link.url,
-      sortOrder: link.sortOrder,
-      isActive: link.isActive,
-    }),
-  );
+  (link) => ({
+    clientId: link.id,
+    platform: link.platform,
+    label: link.label ?? "",
+    url: link.url,
+    sortOrder: link.sortOrder,
+    isActive: link.isActive,
+  }),
+);
 
   return (
     <div className="space-y-6">
