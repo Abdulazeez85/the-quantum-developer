@@ -1,6 +1,6 @@
-
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
@@ -13,7 +13,17 @@ const navigation = [
   { label: "Contact", href: "/#contact" },
 ];
 
-export function SiteHeader() {
+type SiteHeaderProps = {
+  siteName: string;
+  tagline: string;
+  logoUrl: string;
+};
+
+export function SiteHeader({
+  siteName,
+  tagline,
+  logoUrl,
+}: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -21,10 +31,27 @@ export function SiteHeader() {
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
-          className="text-xl font-black tracking-tight text-zinc-950 dark:text-white"
+          aria-label={`${siteName} home`}
+          className="flex items-center gap-3"
           onClick={() => setMenuOpen(false)}
         >
-          The Quantum<span className="text-indigo-600">.</span>
+          {logoUrl ? (
+            <Image
+              src={logoUrl}
+              alt={`${siteName} logo`}
+              width={44}
+              height={44}
+              className="h-11 w-auto object-contain"
+              unoptimized
+            />
+          ) : (
+            <span className="text-xl font-black tracking-tight text-zinc-950 dark:text-white">
+              {siteName}
+              <span className="text-indigo-600">.</span>
+            </span>
+          )}
+
+          <span className="sr-only">{tagline}</span>
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
@@ -44,7 +71,6 @@ export function SiteHeader() {
           className="hidden rounded-full bg-zinc-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-600 dark:bg-white dark:text-zinc-950 dark:hover:bg-indigo-400 md:inline-flex"
         >
           Lets Talk
-          
         </Link>
 
         <button
