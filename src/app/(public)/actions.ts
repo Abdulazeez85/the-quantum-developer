@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { createContactMessage } from "@/lib/contact/service";
 import { contactMessageSchema } from "@/lib/contact/validation";
 import { sendContactNotification } from "@/lib/contact/email";
+import { checkContactRateLimit } from "@/lib/contact/rate-limit";
 
 export type ContactActionResult = {
   success: boolean;
@@ -50,19 +51,41 @@ export async function submitContactMessageAction(
     };
   }
 
+  // Enforce the submission limit before saving the message.
   try {
-// Save the message first so email failures never lose enquiries.
-await createContactMessage(parsed.data);
+    const rateLimit = await checkContactRateLimit(parsed.data.email);
 
-// Attempt email notification independently.
-try {
-  await sendContactNotification(parsed.data);
-} catch (emailError) {
-  console.error(
-    "Contact notification email failed:",
-    emailError,
-  );
-}
+    if (!rateLimit.allowed) {
+      return {
+        success: false,
+        message:
+          "You've reached the submission limit. Please try again in 15 minutes.",
+      };
+    }
+  } catch (error) {
+    console.error("Contact rate-limit check failed:", error);
+
+    return {
+      success: false,
+      message:
+        "We couldn't process your message right now. Please try again later.",
+    };
+  }
+
+  try {
+    // Save the message first so email failures never lose enquiries.
+    await createContactMessage(parsed.data);
+
+    // Attempt email notification independently.
+    try {
+      await sendContactNotification(parsed.data);
+    } catch (emailError) {
+      console.error(
+        "Contact notification email failed:",
+        emailError,
+      );
+    }
+
     revalidatePath("/admin");
 
     return {
