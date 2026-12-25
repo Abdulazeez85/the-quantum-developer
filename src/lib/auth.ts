@@ -15,11 +15,33 @@ export const auth = betterAuth({
     provider: "postgresql",
   }),
 
-  emailAndPassword: {
+    emailAndPassword: {
     enabled: true,
     disableSignUp: true,
     minPasswordLength: 12,
     maxPasswordLength: 128,
+  },
+
+  session: {
+    expiresIn: 60 * 60 * 24,
+    updateAge: 60 * 60,
+    cookieCache: {
+      enabled: false,
+    },
+  },
+
+  advanced: {
+    useSecureCookies: process.env.NODE_ENV === "production",
+  },
+
+  rateLimit: {
+    enabled: process.env.NODE_ENV === "production",
+    customRules: {
+      "/sign-in/email": {
+        window: 60,
+        max: 5,
+      },
+    },
   },
 
   plugins: [admin()],
