@@ -4,7 +4,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/authorization";
 import { cloudinary } from "@/lib/cloudinary";
 
-//export const runtime = "nodejs";
+const UPLOAD_FOLDER = "quantum-developer/projects";
+
+const ALLOWED_FORMATS = ["jpg", "jpeg", "png", "webp", "avif"];
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,7 +18,7 @@ export async function POST(request: NextRequest) {
       typeof body !== "object" ||
       body === null ||
       !("folder" in body) ||
-      typeof body.folder !== "string"
+      body.folder !== UPLOAD_FOLDER
     ) {
       return NextResponse.json(
         { message: "Invalid upload request." },
@@ -24,20 +26,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (body.folder !== "quantum-developer/projects") {
-      return NextResponse.json(
-        { message: "Invalid upload folder." },
-        { status: 400 },
-      );
-    }
-
     const timestamp = Math.floor(Date.now() / 1000);
 
+    const uploadParams = {
+      timestamp,
+      folder: UPLOAD_FOLDER,
+      allowed_formats: ALLOWED_FORMATS,
+    };
+
     const signature = cloudinary.utils.api_sign_request(
-      {
-        timestamp,
-        folder: body.folder,
-      },
+      uploadParams,
       process.env.CLOUDINARY_API_SECRET!,
     );
 
@@ -46,7 +44,8 @@ export async function POST(request: NextRequest) {
       timestamp,
       cloudName: process.env.CLOUDINARY_CLOUD_NAME,
       apiKey: process.env.CLOUDINARY_API_KEY,
-      folder: body.folder,
+      folder: UPLOAD_FOLDER,
+      allowedFormats: ALLOWED_FORMATS,
     });
   } catch {
     return NextResponse.json(

@@ -108,6 +108,15 @@ export const projectSchema = z
         message: "Duplicate skills are not allowed.",
       });
     }
+    const publicIds = data.images.map((image) => image.publicId);
+
+if (new Set(publicIds).size !== publicIds.length) {
+  ctx.addIssue({
+    code: "custom",
+    path: ["images"],
+    message: "Duplicate project images are not allowed.",
+  });
+}
 
     const coverImages = data.images.filter((image) => image.isCover);
 

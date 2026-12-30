@@ -14,6 +14,7 @@ type SignatureResponse = {
   cloudName: string;
   apiKey: string;
   folder: string;
+  allowedFormats: string[];
 };
 
 type CloudinaryResponse = {
@@ -75,6 +76,10 @@ export async function uploadProjectImage(
   formData.append("api_key", signatureData.apiKey);
   formData.append("timestamp", String(signatureData.timestamp));
   formData.append("folder", signatureData.folder);
+  formData.append(
+  "allowed_formats",
+  signatureData.allowedFormats.join(","),
+);
   formData.append("signature", signatureData.signature);
 
   const uploadResponse = await fetch(

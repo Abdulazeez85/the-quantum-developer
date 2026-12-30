@@ -37,6 +37,57 @@ export type ProjectWithRelations = Prisma.ProjectGetPayload<{
   include: typeof projectRelations;
 }>;
 
+
+type ProjectImageForVerification = Pick<
+  ProjectFormValues["images"][number],
+  "publicId" | "imageUrl"
+>;
+
+async function verifyCloudinaryProjectImages(
+  images: ProjectImageForVerification[],
+) {
+  if (images.length === 0) {
+    return;
+  }
+
+  const publicIds = images.map((image) => image.publicId);
+
+  const expectedFolder = "quantum-developer/projects/";
+
+  if (
+    publicIds.some((publicId) => !publicId.startsWith(expectedFolder))
+  ) {
+    throw new Error("Invalid project image location.");
+  }
+
+  const response = await cloudinary.api.resources_by_ids(publicIds, {
+    resource_type: "image",
+    type: "upload",
+  });
+
+  const assets = response.resources;
+
+  if (assets.length !== publicIds.length) {
+    throw new Error("One or more project images could not be verified.");
+  }
+
+  const assetsByPublicId = new Map(
+    assets.map((asset) => [asset.public_id, asset]),
+  );
+
+  for (const image of images) {
+    const asset = assetsByPublicId.get(image.publicId);
+
+    if (
+      !asset ||
+      asset.resource_type !== "image" ||
+      asset.type !== "upload" ||
+      asset.secure_url !== image.imageUrl
+    ) {
+      throw new Error("One or more project images could not be verified.");
+    }
+  }
+}
 export type ProjectListFilters = {
   search?: string;
   status?: "DRAFT" | "PUBLISHED" | "ARCHIVED" | "ALL";
@@ -162,6 +213,7 @@ export async function getProjectFormOptions() {
 export async function createProject(
   values: ProjectFormValues,
 ) {
+  await verifyCloudinaryProjectImages(values.images);
   return prisma.$transaction(async (tx) => {
     const [categories, skills] = await Promise.all([
       tx.projectCategory.findMany({
@@ -238,6 +290,24 @@ export async function updateProject(
   id: string,
   values: ProjectFormValues,
 ) {
+  const existingImages = await prisma.projectImage.findMany({
+    where: { projectId: id },
+    select: {
+      publicId: true,
+      imageUrl: true,
+    },
+  });
+
+  const existingImageUrls = new Map(
+    existingImages.map((image) => [image.publicId, image.imageUrl]),
+  );
+
+  const imagesToVerify = values.images.filter(
+    (image) => existingImageUrls.get(image.publicId) !== image.imageUrl,
+  );
+
+  await verifyCloudinaryProjectImages(imagesToVerify);
+
   return prisma.$transaction(async (tx) => {
     const existingProject = await tx.project.findUnique({
       where: { id },
@@ -247,10 +317,10 @@ export async function updateProject(
         status: true,
         publishedAt: true,
         images: {
-          select: {
-            publicId: true,
-          },
-        },
+  select: {
+    publicId: true,
+  },
+},
       },
     });
 
@@ -510,3 +580,4 @@ export async function cleanupUnusedProjectImages(
     );
   }
 }
+
